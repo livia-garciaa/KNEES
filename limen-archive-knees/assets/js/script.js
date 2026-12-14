@@ -17,6 +17,7 @@ const cues = [
 ];
 
 const lyric = document.getElementById('lyric');
+const startHint = document.getElementById('startHint');
 let eventTimers = [];
 let running = false;
 let sequenceStart = 0;
@@ -70,6 +71,7 @@ function scheduleSequence() {
 }
 
 function startSequence() {
+  if (running) return;
   clearSequenceTimers();
   running = true;
   document.body.classList.add('playing');
@@ -85,9 +87,17 @@ function finishSequence() {
   lyric.classList.remove('show', 'soft-exit', 'instant');
 }
 
-// A sequência só começa quando a pessoa aperta Espaço; não há botões na tela.
+// A pessoa pode iniciar pelo botão, tocando na página ou usando Espaço.
+startHint.addEventListener('click', startSequence);
+
+document.addEventListener('pointerdown', event => {
+  if (running || event.target.closest('a, button, input, textarea, select')) return;
+  startSequence();
+}, { passive: true });
+
 document.addEventListener('keydown', event => {
   if (event.code !== 'Space' || event.repeat) return;
+  if (event.target.closest('a, button, input, textarea, select')) return;
   event.preventDefault();
   startSequence();
 });
@@ -119,4 +129,4 @@ for(let i=0;i<67;i++){
   wave.appendChild(bar);
 }
 
-// Sem início automático: aguarda o comando da tecla Espaço.
+// Sem início automático: aguarda Espaço, clique ou toque na tela.
